@@ -1,0 +1,43 @@
+# Python bytecode and test/tool caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local environments and secrets
+.venv/
+venv/
+ENV/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local runtime state and imported/generated market data
+data/*
+!data/.gitkeep
+logs/
+*.sqlite
+*.sqlite3
+*.db
+*.wal
+*.shm
+
+# Build and editor output
+build/
+dist/
+*.egg-info/
+.idea/
+.vscode/
+*.swp
+*.tmp
+*.bak
+Thumbs.db
+Desktop.ini

@@ -1,0 +1,8 @@
+{
+  "app": {"name":"MetalPilot","log_level":"INFO","log_file":"logs/metalpilot.jsonl"},
+  "storage": {"database_path":"data/metalpilot.sqlite3"},
+  "instruments": {"XAGUSD":{"name":"Silver","metal":"silver","currency":"USD","active":true}},
+  "venue": {"name":"future_news","instrument":"XAG","market_duration_seconds":300,"stale_after_seconds":10,"supported_interface_available":false},
+  "paper": {"mode":"paper","live_trading_enabled":false,"starting_balance":10000.0,"fee_rate":0.0},
+  "risk": {"max_position_cost":100.0,"max_daily_loss":250.0,"max_open_positions":3}
+}

@@ -1,0 +1,1 @@
+"""MetalPilot paper-only foundation."""
