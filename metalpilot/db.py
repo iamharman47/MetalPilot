@@ -31,6 +31,8 @@ CREATE INDEX IF NOT EXISTS idx_hb_market_time ON historical_books(market_id,outc
 CREATE TABLE IF NOT EXISTS historical_trades(trade_id TEXT PRIMARY KEY,market_id TEXT NOT NULL,token_id TEXT NOT NULL,outcome TEXT NOT NULL CHECK(outcome IN ('UP','DOWN')),trade_ts INTEGER NOT NULL,price REAL NOT NULL CHECK(price>=0 AND price<=1),size REAL NOT NULL CHECK(size>=0),side TEXT,source TEXT NOT NULL,source_url TEXT NOT NULL DEFAULT '',imported_at INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_ht_market_time ON historical_trades(market_id,trade_ts);
 CREATE TABLE IF NOT EXISTS historical_resolutions(market_id TEXT PRIMARY KEY,resolved_at INTEGER NOT NULL,winner TEXT NOT NULL CHECK(winner IN ('UP','DOWN','VOID','UNKNOWN')),resolution_source TEXT NOT NULL,source TEXT NOT NULL,source_url TEXT NOT NULL DEFAULT '',verified INTEGER NOT NULL CHECK(verified IN (0,1)),imported_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS market_price_observations(id INTEGER PRIMARY KEY,market_id TEXT NOT NULL REFERENCES prediction_markets(market_id),observed_at INTEGER NOT NULL,up_price REAL NOT NULL CHECK(up_price>=0 AND up_price<=1),down_price REAL NOT NULL CHECK(down_price>=0 AND down_price<=1),source TEXT NOT NULL,source_url TEXT NOT NULL DEFAULT '');
+CREATE INDEX IF NOT EXISTS idx_market_price_time ON market_price_observations(market_id,observed_at,id);
 '''
 
 def connect(path:Path)->sqlite3.Connection:
@@ -39,8 +41,8 @@ def connect(path:Path)->sqlite3.Connection:
     if cols:
         if 'source_url' not in cols: c.execute("ALTER TABLE market_bars ADD COLUMN source_url TEXT NOT NULL DEFAULT ''")
         if 'imported_at' not in cols: c.execute('ALTER TABLE market_bars ADD COLUMN imported_at INTEGER NOT NULL DEFAULT 0')
-    if c.execute('SELECT COUNT(*) FROM schema_info').fetchone()[0]==0: c.execute('INSERT INTO schema_info VALUES(3)')
-    else: c.execute('UPDATE schema_info SET version=3')
+    if c.execute('SELECT COUNT(*) FROM schema_info').fetchone()[0]==0: c.execute('INSERT INTO schema_info VALUES(4)')
+    else: c.execute('UPDATE schema_info SET version=4')
     c.commit(); return c
 
 def initialize(c, instruments=None):

@@ -11,5 +11,6 @@ test=["pytest>=8,<9"]
 
 [project.scripts]
 metalpilot-backtest = "metalpilot.backtest_cli:main"
+metalpilot-collect = "metalpilot.collect_cli:main"
 [tool.pytest.ini_options]
 testpaths=["tests"]

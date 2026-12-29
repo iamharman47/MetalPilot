@@ -12,6 +12,8 @@ The repository is a development portfolio project, not a trading product. It doe
 - Use only historical data that you obtained lawfully and that is permitted for your research use. No market prices are bundled or fabricated.
 - Resolution labels are included in scoring only when the source explicitly marks them verified.
 
+Official Future.news pages expose the market user interface, but the reviewed public pages did not provide a supported developer interface for this integration ([Future.news](https://future.news/)). MetalPilot does not scrape undocumented page internals or claim a connection.
+
 ## Architecture
 
 | Area | Files | Responsibility |
@@ -20,6 +22,7 @@ The repository is a development portfolio project, not a trading product. It doe
 | Venue boundary | `metalpilot/venues.py` | Normalized market, token, order book, and trade models; Future.news adapter reports the missing supported connection. |
 | Prediction and paper simulation | `metalpilot/prediction.py` | Market features, transparent baseline, persistence helpers, simulated fills, settlement, and risk checks. |
 | Historical research | `metalpilot/backtest.py`, `metalpilot/backtest_cli.py` | CSV/JSON importer, chronological replay, strategy implementations, simulated entries, and performance report. |
+| Collection orchestration | `metalpilot/collection.py`, `metalpilot/collect_cli.py` | Provider-neutral polling, observation persistence, forecasts, and optional paper-only decisions. |
 | Persistence | `metalpilot/db.py` | SQLite schema for market observations, historical events, forecasts, paper activity, and results. |
 | Terminal dashboard | `metalpilot/cli.py` | Current connection/data status and paper account view. |
 | Tests | `tests/` | Config, database, parser, safety, importer, replay, strategy, and metric checks. |
@@ -44,6 +47,13 @@ The configuration requires `paper` mode and `live_trading_enabled: false`. There
 2. Run `setup.bat` from this directory. It creates `.venv` and installs the project with pytest.
 3. Run `run_metalpilot.bat` to show the terminal dashboard.
 4. Run `run_tests.bat` to run the full test suite.
+5. Run `run_collect.bat --once` to check the read-only data connection. Until a supported Future.news interface is configured, the expected result is `integration_unavailable`.
+
+## Phase 4 collection and research
+
+`CollectionRunner` consumes the `VenueAdapter` protocol. When a supported adapter is implemented, it discovers silver five-minute markets, stores UP/DOWN quote observations, order books and trades with provenance, computes/persists forecasts, and can optionally request simulated paper entries. Stale/future quotes do not produce forecasts or paper entries, and stale books are not used for features or fills. The current `FutureNewsAdapter` remains disconnected; the collector reports this and stores no market data. No unrelated market feed is substituted.
+
+Use `run_collect.bat --once` to perform one cycle, or `run_collect.bat --interval 2` for repeated polling. The latter stops when the adapter reports unavailable. Add `--paper-decisions` only when you want forecast-driven simulated paper entries; it is disabled by default. These entries use an observed ask, cap quantity to recorded best-ask size and pass through the existing paper risk limits. Live trading remains unavailable by design. `run_metalpilot.bat --watch` refreshes the database-backed dashboard every two seconds; it does not itself poll the venue.
 
 ## Import and run a backtest
 

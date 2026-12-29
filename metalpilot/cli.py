@@ -4,7 +4,7 @@ from .db import connect
 from .logging_setup import configure
 from .venues import FutureNewsAdapter
 from .prediction import check_freshness
-import time
+import time, argparse
 
 def render_dashboard(c,adapter,db):
     status=adapter.connection_status(); now=int(time.time())
@@ -33,8 +33,18 @@ def render_dashboard(c,adapter,db):
     print('Data status: no market data will be fabricated; unresolved/unverified rules are not settled.')
 
 def main():
+    parser=argparse.ArgumentParser(description='MetalPilot silver research dashboard')
+    parser.add_argument('--watch',action='store_true',help='refresh the SQLite-backed dashboard every two seconds')
+    args=parser.parse_args()
     cfg=load_config(); root=Path(cfg['_root']); configure(root/cfg['app']['log_file'],cfg['app']['log_level'])
     db=connect(root/cfg['storage']['database_path']); adapter=FutureNewsAdapter(cfg['venue'].get('supported_interface_available',False))
-    try: render_dashboard(cfg,adapter,db)
+    try:
+        while True:
+            if args.watch: print('\033[2J\033[H',end='')
+            render_dashboard(cfg,adapter,db)
+            if not args.watch: break
+            time.sleep(2)
+    except KeyboardInterrupt:
+        print('\nDashboard stopped.')
     finally: db.close()
 if __name__=='__main__': main()
